@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMUA Computer-Based Practice</title>
+<style>
+:root{
+  --bar:#2c6aa6; --sub:#5076b8; --page:#fdfdfd; --text:#000; --link:#fff; --hl:#ffff33; --border:#000; --opt:#000;
+}
+body.dark{ --bar:#000; --sub:#222; --page:#000; --text:#fff; --link:#fff; --hl:#ffff33; --border:#fff; --opt:#fff; }
+body.yellow{ --bar:#0b0b5c; --sub:#16168a; --page:#ffffcc; --text:#000; --link:#fff; --hl:#ffff33; --border:#000; --opt:#000; }
+body.gray{ --bar:#444; --sub:#666; --page:#e6e6e6; --text:#000; --link:#fff; --hl:#ffff33; --border:#000; --opt:#000; }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Arial,Helvetica,sans-serif;font-size:18px;color:var(--text);background:var(--page);display:flex;flex-direction:column}
+.bar{background:var(--bar);color:#fff;font-family:Tahoma,Verdana,sans-serif;position:relative}
+#top{height:58px;padding:0 8px;display:flex;align-items:center;font-size:30px;letter-spacing:-.5px;flex:none}
+#top .right{position:absolute;right:6px;top:2px;text-align:right;font-size:20px;line-height:24px;letter-spacing:0}
+#top .right .time{color:var(--hl)}
+#sub{height:42px;background:var(--sub);color:#fff;font-family:Tahoma,Verdana,sans-serif;display:flex;align-items:center;justify-content:space-between;flex:none;font-size:22px}
+#sub .l,#sub .r{display:flex;align-items:center;height:100%}
+.sbtn{background:none;border:0;color:#fff;font:inherit;padding:0 10px;height:100%;cursor:pointer;display:flex;align-items:center;gap:6px}
+.sbtn u{text-underline-offset:3px}
+.sbtn.flagged{color:var(--hl)}
+#scheme{height:100%;background:var(--sub);color:#fff;border:1px solid #14224a;font:inherit;font-size:22px;padding:0 6px;width:268px}
+#main{flex:1;overflow:auto;padding:24px 20px 20px 20px;background:var(--page);color:var(--text)}
+#foot{height:44px;flex:none;display:flex;justify-content:space-between;align-items:stretch;font-family:Tahoma,Verdana,sans-serif;font-size:26px;border-top:1px solid #1d4a78}
+#foot .g{display:flex;align-items:stretch}
+.fbtn{background:none;border:0;border-left:2px solid #fff;color:#fff;font:inherit;padding:0 10px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.fbtn.first{border-left:0;border-right:2px solid #fff}
+.fbtn.go{color:var(--hl)}
+.fbtn:disabled{opacity:.35;cursor:default}
+.fbtn u{text-underline-offset:3px}
+.fbtn svg{width:22px;height:22px}
+table.info{border-collapse:collapse;margin:22px 0 28px 0}
+table.info td,table.info th{border:1px solid #000;padding:2px 4px;font-size:20px;color:#000;background:#fff}
+table.info th{text-align:center;font-weight:bold;width:215px}
+table.info th:first-child,table.info td:first-child{text-align:left;font-weight:bold}
+table.info td:first-child{font-weight:normal}
+table.info td{text-align:center}
+table.info td:first-child{text-align:left}
+p{margin:0 0 24px 0;font-size:20px}
+.q{display:block}
+.opts{margin-top:28px}
+.opt{display:flex;align-items:center;margin:0 0 14px 28px;cursor:pointer;min-height:34px}
+.opt input{width:19px;height:19px;margin:0 14px 0 0;flex:none;cursor:pointer;accent-color:#2a4fa0}
+.opt img{display:block;image-rendering:auto}
+.stem img{display:block}
+img.sc{filter:var(--imgf,none)}
+body.dark img.sc{filter:invert(1)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:90px;z-index:10}
+.box{background:#fff;color:#000;border:2px solid #14355e;min-width:420px;max-width:92vw;max-height:80vh;overflow:auto;font-size:20px}
+.box h3{margin:0;background:var(--bar);color:#fff;font-family:Tahoma,Verdana,sans-serif;font-weight:normal;font-size:24px;padding:6px 12px}
+.box .in{padding:16px 18px}
+.box .btns{display:flex;gap:12px;justify-content:flex-end;padding:0 18px 16px}
+.btn{font:inherit;font-size:20px;padding:6px 22px;border:1px solid #14355e;background:#e6eefb;cursor:pointer;color:#000}
+.btn.pri{background:var(--bar);color:#fff}
+table.nav{border-collapse:collapse;width:100%}
+table.nav th,table.nav td{border:1px solid #888;padding:5px 12px;text-align:left;font-size:19px}
+table.nav th{background:#dde7f5}
+table.nav tr.row{cursor:pointer}
+table.nav tr.row:hover{background:#eef3fb}
+.tick{color:#0a0}
+.flag{color:#b00}
+.modeopt{display:flex;align-items:center;margin:0 0 18px 8px;font-weight:bold;font-size:20px;cursor:pointer}
+.modeopt input{width:19px;height:19px;margin:0 14px 0 0}
+/* home + results use plain page */
+.home{max-width:900px;margin:0 auto;font-family:Arial,sans-serif}
+.home h1{font-family:Tahoma,Verdana,sans-serif;font-weight:normal;color:var(--bar);margin:0 0 6px;font-size:34px}
+.home .grid{display:grid;grid-template-columns:130px 1fr 1fr;gap:10px;align-items:center;margin:22px 0}
+.home .grid .lab{font-weight:bold;font-size:22px}
+.home .pbtn{font:inherit;font-size:20px;padding:12px;border:1px solid #14355e;background:#e6eefb;cursor:pointer;text-align:left;color:#000}
+.home .pbtn:hover{background:#cfdcf2}
+.home .pbtn small{display:block;font-size:15px;color:#335}
+.home .note{font-size:16px;color:#444;line-height:1.5}
+.home table{border-collapse:collapse;margin-top:10px;font-size:17px}
+.home td,.home th{border:1px solid #aaa;padding:5px 12px;text-align:left}
+.score{font-size:34px;font-family:Tahoma,Verdana,sans-serif;margin:0 0 14px}
+.good{color:#0a7a0a;font-weight:bold}.bad{color:#b00;font-weight:bold}
+.rv .opt{cursor:default}
+.rv .opt.ok{background:#dff5df}
+.rv .opt.no{background:#fbdcdc}
+.rv .lt{font-weight:bold;width:34px;flex:none;font-size:18px}
+.rv .tag{margin-left:14px;font-size:16px}
+</style>
+</head>
+<body>
+<div id="top" class="bar"><span id="title">Test of Mathematics for University Admission</span><div class="right" id="topright"></div></div>
+<div id="sub"><div class="l" id="subl"></div><div class="r" id="subr"></div></div>
+<div id="main"></div>
+<div id="foot" class="bar"><div class="g" id="footl"></div><div class="g" id="footr"></div></div>
+<div id="modal"></div>
+<script src="data/sets.js"></script>
+<script>
+(function(){
+const SETS=window.TMUA_SETS||{};
+const ZOOM=1.75;                      // screen px per PDF point
+const MINUTES=75;
+const Z=()=>ZOOM*(S&&S.key[0]==='E'?1.2:1);   // set E is typeset smaller
+const $=s=>document.querySelector(s);
+const ARROW_L='<svg viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+const ARROW_R='<svg viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+const EXIT='<svg viewBox="0 0 24 24"><path d="M3 12h12M10 6l6 6-6 6M14 4h7v16h-7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
+const NAVI='<svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="3" r="2"/><circle cx="12" cy="21" r="2"/><circle cx="3" cy="12" r="2"/><circle cx="21" cy="12" r="2"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></g></svg>';
+const FLAG='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 21V4l13 5-13 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+
+let S=null;           // current exam state
+let tick=null;
+
+/* ---------- storage ---------- */
+const HK='tmua_practice_history_v1', SK='tmua_practice_state_v1';
+const hist=()=>{try{return JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){return[]}};
+function saveHist(h){localStorage.setItem(HK,JSON.stringify(h.slice(0,60)))}
+function saveState(){ if(S&&S.stage==='q') localStorage.setItem(SK,JSON.stringify(S)); }
+function loadState(){try{return JSON.parse(localStorage.getItem(SK)||'null')}catch(e){return null}}
+function clearState(){localStorage.removeItem(SK)}
+
+/* ---------- helpers ---------- */
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const paper=()=>SETS[S.key];
+const label=k=>`Set ${k[0]} Paper ${k[1]}`;
+function img(o,cls){return `<img class="sc ${cls||''}" src="${o.src}" width="${Math.round(o.w*72/paper().dpi*Z())}" height="${Math.round(o.h*72/paper().dpi*Z())}" alt="">`}
+function setChrome({time,count,flag,left,right,explain}){
+  $('#topright').innerHTML=(time!=null?`<div class="time" id="tm">Time Remaining ${time}</div>`:'')+(count?`<div>${count}</div>`:'');
+  $('#subl').innerHTML=left||'';
+  $('#subr').innerHTML=(right||'')+`<select id="scheme" title="Color Scheme"><option value="">Color Scheme</option><option value="">Blue (default)</option><option value="dark">White on black</option><option value="yellow">Dark blue on yellow</option><option value="gray">Black on grey</option></select>`;
+  $('#scheme').onchange=e=>{document.body.className=e.target.value; localStorage.setItem('tmua_scheme',e.target.value); e.target.selectedIndex=0;};
+}
+function foot(prev,next,nav,nextGo,nextLabel){
+  $('#footl').innerHTML=`<button class="fbtn first" id="bEnd">${EXIT}<span><u>E</u>nd Exam</span></button>`;
+  $('#footr').innerHTML=(prev?`<button class="fbtn" id="bPrev">${ARROW_L}<span><u>P</u>revious</span></button>`:'')+
+    (nav?`<button class="fbtn" id="bNav">${NAVI}<span>Na<u>v</u>igator</span></button>`:'')+
+    `<button class="fbtn ${nextGo?'go':''}" id="bNext"><span>${nextLabel||'<u>N</u>ext'}</span>${ARROW_R}</button>`;
+  $('#bEnd').onclick=askEnd;
+  if($('#bPrev'))$('#bPrev').onclick=()=>go(S.idx-1);
+  if($('#bNav'))$('#bNav').onclick=openNav;
+  $('#bNext').onclick=onNext;
+}
+
+/* ---------- screens ---------- */
+function home(){
+  stopTimer(); S=null; $('#modal').innerHTML='';
+  setChrome({}); $('#footl').innerHTML=''; $('#footr').innerHTML='';
+  const st=loadState();
+  const h=hist();
+  let g='';
+  for(const set of ['C','D','E']){
+    g+=`<div class="lab">Set ${set}</div>`;
+    for(const p of [1,2]){
+      const k=set+p; if(!SETS[k]){g+='<div></div>';continue}
+      const best=h.filter(x=>x.key===k).reduce((m,x)=>Math.max(m,x.score),-1);
+      g+=`<button class="pbtn" data-k="${k}">Paper ${p}<small>20 questions${best>=0?' · best '+best+'/20':''}</small></button>`;
+    }
+  }
+  const rows=h.slice(0,12).map(x=>`<tr><td>${new Date(x.t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</td><td>${label(x.key)}</td><td>${x.mode}</td><td>${x.score}/20</td><td>${fmt(x.secs)}</td></tr>`).join('');
+  $('#main').innerHTML=`<div class="home"><h1>TMUA Computer-Based Practice</h1>
+   <div class="note">Practise on the screen the way the real computer-based test works: read the question on the screen, do all working on your own paper or whiteboard, choose one circle. No calculator.</div>
+   ${st?`<p style="margin-top:22px"><button class="btn pri" id="resume">Resume ${label(st.key)} (question ${st.idx+1})</button></p>`:''}
+   <div class="grid">${g}</div>
+   <div class="note">Private practice material for TUTORIO students only. Do not share the page or the question images.</div>
+   ${rows?`<h3 style="margin:28px 0 0;font-weight:normal;font-size:22px">Recent attempts</h3><table><tr><th>When</th><th>Paper</th><th>Mode</th><th>Score</th><th>Time</th></tr>${rows}</table>`:''}</div>`;
+  document.querySelectorAll('.pbtn').forEach(b=>b.onclick=()=>start(b.dataset.k));
+  if($('#resume'))$('#resume').onclick=()=>{S=st; S.deadline&&Date.now()>S.deadline?finish(true):(go(S.idx),startTimer())};
+}
+function start(key){
+  S={key,stage:'mode',mode:null,idx:0,answers:{},flags:{},times:{},t0:null,deadline:null,instrEnd:null};
+  render();
+}
+function render(){
+  $('#modal').innerHTML='';
+  if(S.stage==='mode') return modePage();
+  if(S.stage==='welcome') return welcomePage();
+  if(S.stage==='instr') return instrPage();
+  if(S.stage==='q') return qPage();
+}
+function modePage(){
+  setChrome({}); foot(false,false,false,false);
+  $('#bEnd').onclick=home;
+  $('#main').innerHTML=`<p>Welcome to the <b>Test of Mathematics for University Admission</b>: <b>${label(S.key)}</b>.</p>
+   <p>This practice paper is designed to help you get used to the layout and navigation of the computer-based test.</p>
+   <p>There are two modes:</p>
+   <p><b>1. Timed Mode:</b> the standard time limit of ${MINUTES} minutes. The test ends automatically when the time runs out.<br><b>2. Untimed Mode:</b> no time limit. The test ends once you have finished the questions at your own pace.</p>
+   <p>Select your preferred mode:</p>
+   <label class="modeopt"><input type="radio" name="m" value="timed"> 1. Timed mode</label>
+   <label class="modeopt"><input type="radio" name="m" value="untimed"> 2. Untimed mode</label>
+   <p>Click the <b>Next (N)</b> button after making your selection to continue.</p>`;
+  document.querySelectorAll('input[name=m]').forEach(r=>r.onchange=()=>S.mode=r.value);
+  $('#bNext').classList.add('go');
+}
+function welcomePage(){
+  setChrome({}); foot(false,false,false,true);
+  $('#main').innerHTML=`<p>Welcome to the <b>Test of Mathematics for University Admission</b>.</p>
+   <p>You will answer on the screen only. Keep your working on your own paper or whiteboard and look up at the screen to read each question, as you will in the real test.</p>
+   <p>Click the <b>Next (N)</b> button when you are ready to begin.</p>`;
+}
+function instrPage(){
+  const timed=S.mode==='timed';
+  setChrome({time:timed&&S.instrEnd?fmt((S.instrEnd-Date.now())/1000):null}); foot(true,false,false,true);
+  $('#main').innerHTML=(timed?`<p><b>You have 1 minute to read these instructions.</b></p>`:'')+
+   `<p>This exam consists of one paper:</p>
+   <table class="info"><tr><th>Section</th><th>Number of Questions</th><th>Time</th></tr><tr><td>Paper ${S.key[1]}</td><td>20</td><td>${timed?MINUTES+' minutes':'Untimed'}</td></tr></table>
+   <p>For each question, choose the one answer you consider correct.</p>
+   <p>There are no penalties for incorrect responses, only marks for correct answers, so you should attempt all 20 questions. Each question is worth one mark.</p>
+   <p>Please click the <b>Next (N)</b> button to proceed.</p>`;
+  if(timed){ if(!S.instrEnd){S.instrEnd=Date.now()+60000;} startTimer(); }
+}
+function qPage(){
+  const P=paper(), q=P.questions[S.idx], n=q.n;
+  const timed=S.mode==='timed';
+  setChrome({time:timed?fmt((S.deadline-Date.now())/1000):null,count:`${S.idx+1} of 20`,
+    right:`<button class="sbtn ${S.flags[n]?'flagged':''}" id="bFlag">${FLAG}<span><u>F</u>lag for Review</span></button>`});
+  foot(S.idx>0,S.idx<19,true,false, S.idx<19?null:'Review');
+  $('#bNav').style.display='';
+  $('#bFlag').onclick=toggleFlag;
+  $('#main').innerHTML=`<div class="q"><div class="stem">${img(q.stem)}</div><div class="opts">`+
+    q.opts.map((o,i)=>`<label class="opt"><input type="radio" name="o" value="${o.l}" ${S.answers[n]===o.l?'checked':''}>${img(o)}</label>`).join('')+`</div></div>`;
+  document.querySelectorAll('input[name=o]').forEach(r=>r.onchange=()=>{S.answers[n]=r.value;saveState();});
+  S.qStart=Date.now();
+  $('#main').scrollTop=0;
+  if(timed)startTimer();
+  saveState();
+}
+function leaveQ(){ if(S.stage==='q'&&S.qStart){const n=paper().questions[S.idx].n;S.times[n]=(S.times[n]||0)+(Date.now()-S.qStart);S.qStart=null;} }
+function go(i){
+  if(S.stage==='q')leaveQ();
+  if(i<0)return; if(i>19){return openNav(true)}
+  S.stage='q'; S.idx=i; qPage();
+}
+function onNext(){
+  if(S.stage==='mode'){ if(!S.mode){modal('Select a mode','<div class="in">Please choose Timed or Untimed mode before continuing.</div>',[['OK']]);return}
+    S.stage='welcome'; return render(); }
+  if(S.stage==='welcome'){ S.stage='instr'; return render(); }
+  if(S.stage==='instr'){ beginExam(); return }
+  if(S.stage==='q'){ go(S.idx+1); }
+}
+function beginExam(){
+  S.t0=Date.now(); if(S.mode==='timed')S.deadline=S.t0+MINUTES*60000; S.stage='q'; S.idx=0; qPage();
+}
+function toggleFlag(){
+  const n=paper().questions[S.idx].n; if(S.flags[n])delete S.flags[n]; else S.flags[n]=1;
+  $('#bFlag').classList.toggle('flagged',!!S.flags[n]); saveState();
+}
+
+/* ---------- navigator / end ---------- */
+function modal(title,body,btns){
+  $('#modal').innerHTML=`<div class="modal"><div class="box"><h3>${title}</h3>${body}<div class="btns">${btns.map((b,i)=>`<button class="btn ${b[2]?'pri':''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div></div>`;
+  document.querySelectorAll('#modal .btn').forEach(el=>el.onclick=()=>{const b=btns[+el.dataset.i];$('#modal').innerHTML='';if(b[1])b[1]();});
+}
+function counts(){const qs=paper().questions;return{un:qs.filter(q=>!S.answers[q.n]).length,fl:qs.filter(q=>S.flags[q.n]).length}}
+function openNav(fromEnd){
+  if(S.stage==='q')leaveQ();
+  const qs=paper().questions;
+  const rows=qs.map((q,i)=>`<tr class="row" data-i="${i}"><td>${q.n}</td><td>${S.answers[q.n]?'<span class="tick">Answered</span>':'Unanswered'}</td><td>${S.flags[q.n]?'<span class="flag">Flagged</span>':''}</td></tr>`).join('');
+  modal('Navigator',`<div class="in"><table class="nav"><tr><th>Question</th><th>Status</th><th>Flag</th></tr>${rows}</table></div>`,[['Close',()=>{S.qStart=Date.now()}],['End Exam',askEnd]]);
+  document.querySelectorAll('#modal tr.row').forEach(r=>r.onclick=()=>{$('#modal').innerHTML='';go(+r.dataset.i)});
+}
+function askEnd(){
+  if(!S||S.stage!=='q'){ if(S&&S.stage!=='q'){ return home(); } return; }
+  leaveQ(); const c=counts();
+  modal('End Exam',`<div class="in">Are you sure you want to end ${label(S.key)}?<br><br>Unanswered questions: <b>${c.un}</b><br>Flagged for review: <b>${c.fl}</b><br><br>You will not be able to return to the questions.</div>`,
+    [['No, go back',()=>{S.qStart=Date.now()}],['Yes, end exam',()=>finish(false),true]]);
+}
+function finish(timeout){
+  leaveQ(); stopTimer(); clearState();
+  const P=paper(); let score=0;
+  P.questions.forEach(q=>{ if(S.answers[q.n]===q.ans) score++; });
+  const secs=Math.round((Date.now()-(S.t0||Date.now()))/1000);
+  const h=hist(); h.unshift({t:Date.now(),key:S.key,mode:S.mode,score,secs}); saveHist(h);
+  S.stage='results'; S.score=score; S.secs=secs; S.timeout=timeout; results();
+}
+function results(){
+  const P=paper();
+  setChrome({}); $('#footl').innerHTML=`<button class="fbtn first" id="bHome">${EXIT}<span>Back to papers</span></button>`; $('#footr').innerHTML='';
+  $('#bHome').onclick=home; $('#modal').innerHTML='';
+  const rows=P.questions.map((q,i)=>{const a=S.answers[q.n];const ok=a===q.ans;return `<tr class="row" data-i="${i}" style="cursor:pointer"><td>${q.n}</td><td>${a||'—'}</td><td>${q.ans}</td><td class="${ok?'good':'bad'}">${ok?'Correct':(a?'Wrong':'No answer')}</td><td>${S.flags[q.n]?'Flagged':''}</td><td>${fmt((S.times[q.n]||0)/1000)}</td></tr>`}).join('');
+  $('#main').innerHTML=`<div class="home"><h1>${label(S.key)} finished</h1>
+    ${S.timeout?'<p class="bad">Time ran out.</p>':''}
+    <div class="score">Score: ${S.score} / 20</div>
+    <div class="note">Mode: ${S.mode}. Time used: ${fmt(S.secs)}. Click a row to look at that question again with the answer marked.</div>
+    <table><tr><th>Q</th><th>Your answer</th><th>Correct</th><th>Result</th><th>Flag</th><th>Time on question</th></tr>${rows}</table>
+    <p style="margin-top:22px"><button class="btn pri" id="again">Try this paper again</button> <button class="btn" id="back2">Back to papers</button></p></div>`;
+  document.querySelectorAll('#main tr.row').forEach(r=>r.onclick=()=>review(+r.dataset.i));
+  $('#again').onclick=()=>start(S.key); $('#back2').onclick=home;
+}
+function review(i){
+  const P=paper(), q=P.questions[i], a=S.answers[q.n];
+  setChrome({count:`Review ${i+1} of 20`,left:''});
+  $('#footl').innerHTML=`<button class="fbtn first" id="bRes">${EXIT}<span>Results</span></button>`;
+  $('#footr').innerHTML=(i>0?`<button class="fbtn" id="rP">${ARROW_L}<span>Previous</span></button>`:'')+(i<19?`<button class="fbtn" id="rN"><span>Next</span>${ARROW_R}</button>`:'');
+  $('#bRes').onclick=results; if($('#rP'))$('#rP').onclick=()=>review(i-1); if($('#rN'))$('#rN').onclick=()=>review(i+1);
+  $('#main').innerHTML=`<div class="q rv"><div class="stem">${img(q.stem)}</div><div class="opts">`+
+   q.opts.map(o=>{const cls=o.l===q.ans?'ok':(o.l===a?'no':'');const tag=o.l===q.ans?'<span class="tag good">Correct answer</span>':(o.l===a?'<span class="tag bad">Your answer</span>':'');
+     return `<div class="opt ${cls}"><span class="lt">${o.l}</span>${img(o)}${tag}</div>`}).join('')+`</div></div>`;
+  $('#main').scrollTop=0;
+}
+
+/* ---------- timer ---------- */
+function stopTimer(){clearInterval(tick);tick=null}
+function startTimer(){
+  stopTimer();
+  tick=setInterval(()=>{
+    if(!S)return;
+    const el=$('#tm');
+    if(S.stage==='instr'&&S.instrEnd){
+      const left=(S.instrEnd-Date.now())/1000; if(el)el.textContent='Time Remaining '+fmt(left);
+      if(left<=0){stopTimer();beginExam();}
+    } else if(S.stage==='q'&&S.deadline){
+      const left=(S.deadline-Date.now())/1000; if(el)el.textContent='Time Remaining '+fmt(left);
+      if(left<=0){stopTimer();finish(true);}
+    }
+  },500);
+}
+
+/* ---------- keys ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const open=$('#modal').innerHTML!=='';
+  if(e.key==='Escape'&&open){$('#modal').innerHTML='';if(S&&S.stage==='q')S.qStart=Date.now();return}
+  if(open||!S)return;
+  const k=e.key.toLowerCase();
+  if(k==='n'&&$('#bNext')&&!$('#bNext').disabled)onNext();
+  else if(k==='p'&&$('#bPrev'))$('#bPrev').click();
+  else if(k==='v'&&$('#bNav'))openNav();
+  else if(k==='f'&&S.stage==='q')toggleFlag();
+  else if(k==='e'&&$('#bEnd'))askEnd();
+});
+const sch=localStorage.getItem('tmua_scheme'); if(sch)document.body.className=sch;
+window.addEventListener('beforeunload',()=>{if(S&&S.stage==='q'){leaveQ();saveState();}});
+home();
+})();
+</script>
+</body>
+</html>
